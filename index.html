@@ -56,6 +56,16 @@
     .btn-primary { background: #F26B1D; color: #1C1916; box-shadow: var(--shadow-orange); }
     .btn-outline { border: 1.5px solid #4A4540; color: #fff; }
     .btn-outline:hover { border-color: #E9E4DE; }
+    /* Call-to-action glow: a soft orange halo on a pseudo-element, so only opacity and transform animate */
+    .btn-glow { position: relative; isolation: isolate; box-shadow: 0 0 0 1px rgba(245,169,98,.35), 0 8px 28px -6px rgba(242,107,29,.75), 0 0 48px -4px rgba(242,107,29,.45); }
+    .btn-glow::before { content: ""; position: absolute; inset: -10px; z-index: -1; border-radius: inherit;
+      background: radial-gradient(closest-side, rgba(242,107,29,.55), transparent); filter: blur(14px);
+      opacity: .55; transform: scale(.92); transition: opacity .25s ease-out, transform .25s ease-out; }
+    .btn-glow:hover::before, .btn-glow:focus-visible::before { opacity: 1; transform: scale(1.06); }
+    .btn-outline-glow { position: relative; }
+    .btn-outline-glow::before { content: ""; position: absolute; inset: -1.5px; border-radius: inherit; pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(245,169,98,.5), 0 0 24px -2px rgba(242,107,29,.35); opacity: 0; transition: opacity .25s ease-out; }
+    .btn-outline-glow:hover::before, .btn-outline-glow:focus-visible::before { opacity: 1; }
     .btn-outline-ink { border: 1.5px solid #1C1916; color: #1C1916; }
     .btn-ink { background: #1C1916; color: #fff; box-shadow: 0 10px 30px -10px rgba(28,25,22,.6); }
 
@@ -141,45 +151,82 @@
       <canvas id="kineticGrid" class="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
       <!-- Soft vignette keeps the copy readable over the grid -->
       <div class="pointer-events-none absolute inset-0" aria-hidden="true" style="background: radial-gradient(640px 420px at 85% 40%, rgba(242,107,29,.12), transparent 70%), linear-gradient(90deg, rgba(28,25,22,.7) 0%, rgba(28,25,22,.25) 55%, transparent 100%);"></div>
-      <div class="relative mx-auto max-w-6xl px-4 pb-20 pt-14 md:px-8 md:pt-20 lg:grid lg:grid-cols-[1.3fr_1fr] lg:items-center lg:gap-12">
+      <div class="relative mx-auto max-w-6xl px-4 pb-20 pt-16 md:px-8 md:pb-24 md:pt-24 lg:grid lg:grid-cols-[1fr_460px] lg:items-center lg:gap-16">
         <div>
-          <h1 class="text-[40px] leading-[1.06] tracking-[-0.035em] sm:text-[48px] md:text-[56px]">
+          <h1 class="text-[34px] leading-[1.06] tracking-[-0.035em] sm:text-[50px] md:text-[56px]">
             AI that earns its place<br />
             <span class="text-signal">in your business.</span>
           </h1>
-          <p class="mt-8 text-[20px] font-light leading-[1.6] text-stone">Practical AI for small and mid-sized teams, at every stage from first idea to daily use.</p>
-          <p class="mt-6 max-w-[560px] text-[15px] leading-[1.7] text-muted">We find the work AI can genuinely take off your hands, build the tools and train your people to use them. Clear costs, measurable time saved, no 40-page decks.</p>
-          <p class="mt-6 max-w-[560px] text-[15px] font-medium leading-[1.65] text-white">AI Consult helps you <span class="text-amber">decide before</span> you spend.<br />Not realise, six months in, that the tool nobody uses cost more than the work it replaced.</p>
+          <p class="mt-7 max-w-[500px] text-[18px] font-light leading-[1.65] text-stone md:text-[19px]">We find the work AI can take off your team's hands, then build the tools and train your people to use them. Fixed prices, measured results.</p>
           <div class="mt-10 flex flex-wrap items-center gap-3">
-            <a href="#book" class="btn btn-primary h-12">Book a consult
+            <a href="#book" class="btn btn-primary btn-glow h-12 w-full sm:w-auto">Book a consult
               <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
             </a>
-            <a href="#how" class="btn btn-outline h-12">Learn more</a>
+            <a href="#how" class="btn btn-outline btn-outline-glow h-12 w-full sm:w-auto">Learn more</a>
           </div>
-          <p class="mt-4 text-[14px] text-muted">Free 30-minute call, no obligation.</p>
+          <p class="mt-4 text-[14px] text-muted">Free 30-minute call. No obligation.</p>
+
+          <dl class="mt-12 grid max-w-[520px] grid-cols-3 gap-4 border-t border-ink-line pt-6 sm:gap-8">
+            <div class="flex flex-col"><dt class="mt-2 text-[13px] leading-snug text-muted">fewer support tickets</dt><dd class="display order-first text-[26px] leading-none tracking-[-0.03em] sm:text-[30px]">38%</dd></div>
+            <div class="flex flex-col"><dt class="mt-2 text-[13px] leading-snug text-muted">admin saved every week</dt><dd class="display order-first text-[26px] leading-none tracking-[-0.03em] sm:text-[30px]">15h</dd></div>
+            <div class="flex flex-col"><dt class="mt-2 text-[13px] leading-snug text-muted">monthly report, down from 3 days</dt><dd class="display order-first text-[26px] leading-none tracking-[-0.03em] sm:text-[30px]">2h</dd></div>
+          </dl>
         </div>
 
-        <!-- Hero visual: the opportunity scan -->
-        <div class="mock-wrap relative mb-12 mt-14 lg:mb-0 lg:mt-0">
-          <div class="mock relative" style="font-size: clamp(7px, 2.1cqw, 12px)">
-            <div class="m-card !rounded-[1.4em] !p-[1.6em]" style="box-shadow: var(--shadow-float)">
-              <div class="flex items-center justify-between">
-                <div><div class="m-label">Opportunity scan</div><div class="m-title text-[1.25em]">What you leave your first call with</div></div>
-                <span class="pill bg-stone-100 text-graphite">Sample output</span>
+        <!-- Hero visual: sample AI opportunity report -->
+        <figure class="relative mt-16 lg:mt-0" aria-label="Sample AI opportunity report">
+          <div class="pointer-events-none absolute -inset-6 rounded-[32px] opacity-70 blur-2xl" aria-hidden="true" style="background: radial-gradient(60% 50% at 70% 30%, rgba(242,107,29,.18), transparent 70%);"></div>
+          <div class="relative rounded-[20px] border border-ink-line bg-ink-2/95 p-5 backdrop-blur sm:p-6 md:p-7" style="box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255,255,255,.06);">
+            <div class="flex flex-col-reverse items-start gap-3 sm:flex-row sm:justify-between sm:gap-4">
+              <div>
+                <p class="text-[12.5px] text-muted">Sample AI opportunity report</p>
+                <p class="mt-1 text-[16px] font-semibold text-white">Logistics firm, 140 staff</p>
               </div>
-              <ul class="mt-[1.4em] space-y-[1em]">
-                <li class="rounded-[.8em] border border-stone p-[1em]"><div class="flex items-baseline justify-between"><span class="m-title">Answering routine customer emails</span><b class="display text-[1.2em]">11h <span class="m-label font-normal">/ week</span></b></div><div class="m-label">Draft replies for review</div><div class="bar mt-[.6em]"><span style="width: 92%"></span></div></li>
-                <li class="rounded-[.8em] border border-stone p-[1em]"><div class="flex items-baseline justify-between"><span class="m-title">Monthly sales reporting</span><b class="display text-[1.2em]">6h <span class="m-label font-normal">/ week</span></b></div><div class="m-label">Auto-built from your CRM</div><div class="bar mt-[.6em]"><span style="width: 50%"></span></div></li>
-                <li class="rounded-[.8em] border border-stone p-[1em]"><div class="flex items-baseline justify-between"><span class="m-title">Invoice data entry</span><b class="display text-[1.2em]">4h <span class="m-label font-normal">/ week</span></b></div><div class="m-label">Extract and match to POs</div><div class="bar mt-[.6em]"><span style="width: 33%"></span></div></li>
-              </ul>
+              <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ink-line px-2.5 py-1 text-[12px] text-stone"><span class="h-1.5 w-1.5 rounded-full bg-signal"></span>Discovery complete</span>
             </div>
-            <div class="m-card absolute -bottom-[6em] -left-[1em] w-[46%] !rounded-[1.2em] !border-ink-line !bg-ink-3 text-white sm:-left-[2.5em]" style="box-shadow: var(--shadow-float)">
-              <div class="text-[.85em] text-muted">Recommended first project</div>
-              <div class="display mt-[.3em] text-[1.4em] text-signal">Customer emails</div>
-              <div class="mt-[.4em] text-[.9em] text-stone">Pilot in 6 weeks · target 8h saved weekly</div>
+
+            <div class="mt-6 grid grid-cols-2 rounded-[14px] border border-ink-line bg-ink/60">
+              <div class="p-4">
+                <p class="display text-[34px] leading-none tracking-[-0.03em] text-white">21h</p>
+                <p class="mt-2 text-[12.5px] leading-snug text-muted">hours a week AI can take on</p>
+              </div>
+              <div class="border-l border-ink-line p-4">
+                <p class="display text-[34px] leading-none tracking-[-0.03em] text-white">7 wks</p>
+                <p class="mt-2 text-[12.5px] leading-snug text-muted">payback on the first project</p>
+              </div>
+            </div>
+
+            <p class="mt-6 text-[12.5px] text-muted">Ranked by time saved</p>
+            <ol class="mt-1 divide-y divide-ink-line">
+                <li class="grid grid-cols-[20px_1fr_auto] items-center gap-x-3 py-3.5">
+                  <span class="text-[12px] font-medium tabular-nums text-muted">1</span>
+                  <span><span class="block text-[14px] font-medium text-white">Answering routine customer emails</span><span class="mt-0.5 block text-[12.5px] text-muted">Drafts replies for review</span></span>
+                  <span class="text-right"><span class="display block text-[16px] tabular-nums">11h</span><span class="block text-[11.5px] text-muted">per week</span></span>
+                  <span class="col-start-2 col-end-4 mt-2.5 h-[3px] overflow-hidden rounded-full bg-ink-line"><span class="block h-full rounded-full bg-gradient-to-r from-amber to-signal" style="width: 92%"></span></span>
+                </li>
+                <li class="grid grid-cols-[20px_1fr_auto] items-center gap-x-3 py-3.5">
+                  <span class="text-[12px] font-medium tabular-nums text-muted">2</span>
+                  <span><span class="block text-[14px] font-medium text-white">Monthly sales reporting</span><span class="mt-0.5 block text-[12.5px] text-muted">Built from your CRM</span></span>
+                  <span class="text-right"><span class="display block text-[16px] tabular-nums">6h</span><span class="block text-[11.5px] text-muted">per week</span></span>
+                  <span class="col-start-2 col-end-4 mt-2.5 h-[3px] overflow-hidden rounded-full bg-ink-line"><span class="block h-full rounded-full bg-gradient-to-r from-amber to-signal" style="width: 50%"></span></span>
+                </li>
+                <li class="grid grid-cols-[20px_1fr_auto] items-center gap-x-3 py-3.5">
+                  <span class="text-[12px] font-medium tabular-nums text-muted">3</span>
+                  <span><span class="block text-[14px] font-medium text-white">Invoice data entry</span><span class="mt-0.5 block text-[12.5px] text-muted">Extracts and matches to POs</span></span>
+                  <span class="text-right"><span class="display block text-[16px] tabular-nums">4h</span><span class="block text-[11.5px] text-muted">per week</span></span>
+                  <span class="col-start-2 col-end-4 mt-2.5 h-[3px] overflow-hidden rounded-full bg-ink-line"><span class="block h-full rounded-full bg-gradient-to-r from-amber to-signal" style="width: 33%"></span></span>
+                </li>
+            </ol>
+
+            <div class="mt-5 flex flex-col items-start gap-3 rounded-[14px] border border-signal/40 sm:flex-row sm:items-center sm:justify-between sm:gap-4 bg-signal/[0.07] px-4 py-3.5">
+              <div>
+                <p class="text-[12.5px] text-amber">Recommended first project</p>
+                <p class="mt-0.5 text-[15px] font-semibold text-white">Customer email drafting</p>
+              </div>
+              <span class="shrink-0 rounded-full bg-signal px-3 py-1 text-[12px] font-semibold text-ink">6-week pilot</span>
             </div>
           </div>
-        </div>
+        </figure>
       </div>
     </section>
 
