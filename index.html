@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Consult | Practical AI for small and mid-sized teams</title>
+  <meta name="description" content="AI Consult helps small and mid-sized teams find the work AI can take off their hands, build the tools and train people to use them." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            signal: '#F26B1D',
+            amber: '#F5A962',
+            ink: { DEFAULT: '#1C1916', 2: '#24201C', 3: '#2D2823', line: '#3A3530' },
+            stone: { DEFAULT: '#E9E4DE', 50: '#F7F5F2', 100: '#F1EDE8' },
+            graphite: '#4A4540',
+            muted: '#B3ACA4',      /* stone shade for body text on ink (7:1) */
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --shadow-raised: 0 1px 2px rgba(28,25,22,.06), 0 10px 28px -14px rgba(28,25,22,.18), 0 18px 40px -28px rgba(242,107,29,.18);
+      --shadow-float: 0 2px 4px rgba(10,8,6,.25), 0 24px 56px -18px rgba(10,8,6,.6), 0 40px 80px -30px rgba(242,107,29,.22);
+      --shadow-orange: 0 8px 24px -8px rgba(242,107,29,.6), 0 2px 6px rgba(242,107,29,.25);
+    }
+    html { scroll-behavior: smooth; }
+    body { background: #F7F5F2; color: #1C1916; -webkit-font-smoothing: antialiased; }
+    ::selection { background: #F26B1D; color: #1C1916; }
+    :focus-visible { outline: 2px solid #1C1916; outline-offset: 3px; border-radius: 8px; }
+    .on-ink :focus-visible, .on-ink:focus-visible { outline-color: #F5A962; }
+    .on-signal :focus-visible { outline-color: #1C1916; }
+
+    body h1, body h2, body h3, body .display { font-family: "Space Grotesk", sans-serif; font-weight: 700; }
+
+    /* Buttons, from the brand guide: orange filled primary, outlined secondary, fully rounded */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 44px;
+      border-radius: 999px; padding: 0 1.5rem; font-family: "Space Grotesk", sans-serif; font-weight: 700;
+      letter-spacing: .04em; text-transform: uppercase; font-size: .875rem;
+      transition: transform .15s ease-out, opacity .15s ease-out; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0) scale(.97); }
+    .btn .arrow { transition: transform .15s ease-out; }
+    .btn:hover .arrow { transform: translateX(3px); }
+    .btn-primary { background: #F26B1D; color: #1C1916; box-shadow: var(--shadow-orange); }
+    .btn-outline { border: 1.5px solid #4A4540; color: #fff; }
+    .btn-outline:hover { border-color: #E9E4DE; }
+    .btn-outline-ink { border: 1.5px solid #1C1916; color: #1C1916; }
+    .btn-ink { background: #1C1916; color: #fff; box-shadow: 0 10px 30px -10px rgba(28,25,22,.6); }
+
+    .surface { background: #fff; border: 1px solid #E9E4DE; border-radius: 1.25rem; box-shadow: var(--shadow-raised); }
+    .icon-tile { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #1C1916; color: #F26B1D; }
+
+    /* Mock-ups: sized in em, scaled to their container */
+    .mock-wrap { container-type: inline-size; }
+    .mock { font-size: clamp(6px, 1.5cqw, 11.5px); line-height: 1.4; color: #1C1916; }
+    .mock .m-card { background: #fff; border: 1px solid #E9E4DE; border-radius: .9em; padding: 1.2em; box-shadow: 0 1px 3px rgba(28,25,22,.06); }
+    .mock .m-title { font-weight: 600; }
+    .mock .m-label { color: #4A4540; font-size: .85em; }
+    .mock .m-big { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.5em; letter-spacing: -.02em; }
+    .mock table { width: 100%; border-collapse: collapse; }
+    .mock td, .mock th { padding: .6em .7em; border-bottom: 1px solid #F1EDE8; white-space: nowrap; }
+    .mock th { font-weight: 500; color: #4A4540; text-align: left; font-size: .9em; }
+    .mock .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .mock .pill { display: inline-block; border-radius: 99px; padding: .15em .7em; font-size: .85em; font-weight: 500; }
+    .mock .bar { height: .6em; border-radius: 99px; background: #F1EDE8; overflow: hidden; }
+    .mock .bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #F5A962, #F26B1D); }
+
+    .rail { scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .rail::-webkit-scrollbar { display: none; }
+    .rail > * { scroll-snap-align: start; }
+
+    details summary { list-style: none; cursor: pointer; }
+    details summary::-webkit-details-marker { display: none; }
+    details .faq-icon { transition: transform .2s ease-out; }
+    details[open] .faq-icon { transform: rotate(45deg); }
+
+    .menu-panel { transition: transform .18s ease-out, opacity .18s ease-out; }
+    .menu-panel[data-open="false"] { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#F26B1D" stop-opacity=".22" />
+        <stop offset="1" stop-color="#F5A962" stop-opacity=".03" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Header -->
+  <header class="on-ink sticky top-0 z-40 border-b border-ink-line bg-ink text-white">
+    <div class="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-4 md:px-8">
+      <a href="#top" class="block" aria-label="AI Consult home">
+        <img src="assets/ai-consult-logo-white-on-ink.png" alt="AI Consult" width="83" height="56" class="h-14 w-auto" />
+      </a>
+      <nav aria-label="Main" class="hidden items-center gap-8 text-[15px] text-muted md:flex">
+        <a href="#services" class="hover:text-white">Services</a>
+        <a href="#how" class="hover:text-white">How it works</a>
+        <a href="#results" class="hover:text-white">Results</a>
+        <a href="#faq" class="hover:text-white">FAQ</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href="#book" class="btn btn-primary !px-4 !text-[13px] md:!px-5">Book a consult</a>
+        <button id="menuBtn" type="button" class="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-ink-3 active:scale-95 md:hidden" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav id="mobileMenu" aria-label="Mobile" data-open="false" class="menu-panel absolute inset-x-0 top-[72px] border-b border-ink-line bg-ink-2 px-4 pb-4 md:hidden">
+      <a href="#services" class="flex min-h-[48px] items-center border-b border-ink-line text-[17px]">Services</a>
+      <a href="#how" class="flex min-h-[48px] items-center border-b border-ink-line text-[17px]">How it works</a>
+      <a href="#results" class="flex min-h-[48px] items-center border-b border-ink-line text-[17px]">Results</a>
+      <a href="#faq" class="flex min-h-[48px] items-center text-[17px]">FAQ</a>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- Hero -->
+    <section id="hero" class="on-ink relative overflow-hidden bg-ink text-white">
+      <!-- Kinetic grid: warps toward the pointer, ripples on click (ported from the React KineticGrid component) -->
+      <canvas id="kineticGrid" class="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
+      <!-- Soft vignette keeps the copy readable over the grid -->
+      <div class="pointer-events-none absolute inset-0" aria-hidden="true" style="background: radial-gradient(640px 420px at 85% 40%, rgba(242,107,29,.12), transparent 70%), linear-gradient(90deg, rgba(28,25,22,.7) 0%, rgba(28,25,22,.25) 55%, transparent 100%);"></div>
+      <div class="relative mx-auto max-w-6xl px-4 pb-20 pt-14 md:px-8 md:pt-20 lg:grid lg:grid-cols-[1.3fr_1fr] lg:items-center lg:gap-12">
+        <div>
+          <h1 class="text-[40px] leading-[1.06] tracking-[-0.035em] sm:text-[48px] md:text-[56px]">
+            AI that earns its place<br />
+            <span class="text-signal">in your business.</span>
+          </h1>
+          <p class="mt-8 text-[20px] font-light leading-[1.6] text-stone">Practical AI for small and mid-sized teams, at every stage from first idea to daily use.</p>
+          <p class="mt-6 max-w-[560px] text-[15px] leading-[1.7] text-muted">We find the work AI can genuinely take off your hands, build the tools and train your people to use them. Clear costs, measurable time saved, no 40-page decks.</p>
+          <p class="mt-6 max-w-[560px] text-[15px] font-medium leading-[1.65] text-white">AI Consult helps you <span class="text-amber">decide before</span> you spend.<br />Not realise, six months in, that the tool nobody uses cost more than the work it replaced.</p>
+          <div class="mt-10 flex flex-wrap items-center gap-3">
+            <a href="#book" class="btn btn-primary h-12">Book a consult
+              <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+            </a>
+            <a href="#how" class="btn btn-outline h-12">Learn more</a>
+          </div>
+          <p class="mt-4 text-[14px] text-muted">Free 30-minute call, no obligation.</p>
+        </div>
+
+        <!-- Hero visual: the opportunity scan -->
+        <div class="mock-wrap relative mb-12 mt-14 lg:mb-0 lg:mt-0">
+          <div class="mock relative" style="font-size: clamp(7px, 2.1cqw, 12px)">
+            <div class="m-card !rounded-[1.4em] !p-[1.6em]" style="box-shadow: var(--shadow-float)">
+              <div class="flex items-center justify-between">
+                <div><div class="m-label">Opportunity scan</div><div class="m-title text-[1.25em]">What you leave your first call with</div></div>
+                <span class="pill bg-stone-100 text-graphite">Sample output</span>
+              </div>
+              <ul class="mt-[1.4em] space-y-[1em]">
+                <li class="rounded-[.8em] border border-stone p-[1em]"><div class="flex items-baseline justify-between"><span class="m-title">Answering routine customer emails</span><b class="display text-[1.2em]">11h <span class="m-label font-normal">/ week</span></b></div><div class="m-label">Draft replies for review</div><div class="bar mt-[.6em]"><span style="width: 92%"></span></div></li>
+                <li class="rounded-[.8em] border border-stone p-[1em]"><div class="flex items-baseline justify-between"><span class="m-title">Monthly sales reporting</span><b class="display text-[1.2em]">6h <span class="m-label font-normal">/ week</span></b></div><div class="m-label">Auto-built from your CRM</div><div class="bar mt-[.6em]"><span style="width: 50%"></span></div></li>
+                <li class="rounded-[.8em] border border-stone p-[1em]"><div class="flex items-baseline justify-between"><span class="m-title">Invoice data entry</span><b class="display text-[1.2em]">4h <span class="m-label font-normal">/ week</span></b></div><div class="m-label">Extract and match to POs</div><div class="bar mt-[.6em]"><span style="width: 33%"></span></div></li>
+              </ul>
+            </div>
+            <div class="m-card absolute -bottom-[6em] -left-[1em] w-[46%] !rounded-[1.2em] !border-ink-line !bg-ink-3 text-white sm:-left-[2.5em]" style="box-shadow: var(--shadow-float)">
+              <div class="text-[.85em] text-muted">Recommended first project</div>
+              <div class="display mt-[.3em] text-[1.4em] text-signal">Customer emails</div>
+              <div class="mt-[.4em] text-[.9em] text-stone">Pilot in 6 weeks · target 8h saved weekly</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quote band (orange background variant) -->
+    <section class="on-signal bg-signal py-16 text-ink" style="background-image: radial-gradient(60% 90% at 0% 0%, rgba(245,169,98,.55), transparent 70%), radial-gradient(50% 80% at 100% 100%, rgba(28,25,22,.14), transparent 70%);">
+      <figure class="mx-auto max-w-2xl px-4 text-center">
+        <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ink text-signal" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+        </span>
+        <blockquote class="display mx-auto mt-8 max-w-[560px] text-[24px] leading-[1.35] tracking-[-0.02em] md:text-[30px]">
+          “We expected a strategy deck. We got a tool our team uses every morning.”
+        </blockquote>
+        <figcaption class="mt-6">
+          <div class="text-[16px] font-semibold">Operations Director</div>
+          <div class="mt-1 text-[14px]">Regional logistics company, 140 staff</div>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Services -->
+    <section id="services" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 md:px-8 md:py-28">
+      <h2 class="max-w-[640px] text-[34px] leading-[1.1] tracking-[-0.03em] md:text-[46px]">From first idea to tools your team uses daily.</h2>
+      <p class="mt-6 max-w-[560px] text-[19px] font-light leading-[1.65] text-graphite">Pick one piece or the whole path. Every engagement is scoped in writing, with a fixed price and a result we agree on up front.</p>
+
+      <div class="mt-12 grid gap-4 md:grid-cols-2 md:gap-6">
+        <!-- Strategy -->
+        <article class="surface overflow-hidden md:col-span-2">
+          <div class="mock-wrap"><div class="mock overflow-hidden px-[1.4em] pt-[1.4em] md:!text-[13px]">
+            <div class="m-title mb-[.6em]">Your AI roadmap, ranked by payback</div>
+            <table>
+              <thead><tr><th>#</th><th>Opportunity</th><th class="num">Hours saved / week</th><th class="num">Set-up cost</th><th class="num">Payback</th><th>Risk</th></tr></thead>
+              <tbody>
+                <tr><td class="font-semibold">1</td><td>Customer email drafting</td><td class="num font-semibold">11h</td><td class="num">£4,800</td><td class="num font-semibold">7 weeks</td><td><span class="pill bg-stone-100">Low</span></td></tr>
+                <tr><td class="font-semibold">2</td><td>Monthly sales report</td><td class="num font-semibold">6h</td><td class="num">£3,200</td><td class="num font-semibold">9 weeks</td><td><span class="pill bg-stone-100">Low</span></td></tr>
+                <tr><td class="font-semibold">3</td><td>Invoice matching</td><td class="num font-semibold">4h</td><td class="num">£3,900</td><td class="num font-semibold">16 weeks</td><td><span class="pill bg-[#FDE6D6]">Medium</span></td></tr>
+                <tr class="opacity-40"><td>4</td><td>Contract summaries</td><td class="num">3h</td><td class="num">£2,600</td><td class="num">14 weeks</td><td></td></tr>
+              </tbody>
+            </table>
+          </div></div>
+          <div class="flex flex-col gap-5 px-6 pb-8 pt-6 sm:flex-row md:px-8">
+            <span class="icon-tile shrink-0" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>
+            <div>
+              <h3 class="text-[22px] leading-snug tracking-[-0.02em]">Strategy and roadmap</h3>
+              <p class="mt-2 text-[15px] leading-[1.7] text-graphite">A ranked list of where AI pays off in your business, with costs, risks and a 90-day plan.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Assistants -->
+        <article class="surface flex flex-col overflow-hidden">
+          <div class="mock-wrap bg-stone-50 px-5 pt-6"><div class="mock space-y-[1em] pb-[1.6em]" style="font-size: clamp(9px, 2.6cqw, 13px)">
+            <div class="ml-auto w-fit max-w-[80%] rounded-[1.2em] rounded-br-[.3em] bg-ink px-[1.1em] py-[.7em] text-white">Where's order 48213? It was due Tuesday.</div>
+            <div class="w-fit max-w-[85%] rounded-[1.2em] rounded-bl-[.3em] border border-stone bg-white px-[1.1em] py-[.7em]">It left the Leeds depot this morning and is due tomorrow before 12:00. I've sent the tracking link to your email.</div>
+            <div class="m-label flex items-center gap-[.5em]"><span class="h-[.6em] w-[.6em] rounded-full bg-signal"></span>Answered from your own tracking data</div>
+          </div></div>
+          <div class="flex flex-col gap-5 px-6 pb-8 pt-7 sm:flex-row">
+            <span class="icon-tile shrink-0" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+            <div>
+              <h3 class="text-[22px] leading-snug tracking-[-0.02em]">Assistants and chatbots</h3>
+              <p class="mt-2 text-[15px] leading-[1.7] text-graphite">Assistants trained on your own documents that answer customers and staff accurately, around the clock.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Reporting -->
+        <article class="surface flex flex-col overflow-hidden">
+          <div class="mock-wrap bg-stone-50 px-5 pt-6"><div class="mock pb-[1.2em]" style="font-size: clamp(8px, 2.2cqw, 12px)">
+            <div class="flex items-baseline justify-between"><span class="m-title">Weekly revenue</span><span class="m-label">Built automatically, Monday 07:00</span></div>
+            <svg class="area-chart mt-[.8em] w-full" viewBox="0 0 1100 300" preserveAspectRatio="none" style="height: 10em" aria-hidden="true"></svg>
+            <p class="mt-[.8em] rounded-[.7em] border border-stone bg-white p-[.8em]"><b>Summary:</b> revenue up 12% on last month, driven by repeat orders in the North West.</p>
+          </div></div>
+          <div class="flex flex-col gap-5 px-6 pb-8 pt-7 sm:flex-row">
+            <span class="icon-tile shrink-0" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg></span>
+            <div>
+              <h3 class="text-[22px] leading-snug tracking-[-0.02em]">Data and reporting</h3>
+              <p class="mt-2 text-[15px] leading-[1.7] text-graphite">Reports that build themselves from the systems you already use, with plain-language summaries.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Mid CTA -->
+        <div class="py-6 text-center md:col-span-2">
+          <p class="display text-[24px] tracking-[-0.02em]">Now, with your own numbers.</p>
+          <a href="#book" class="btn btn-ink mt-5 h-12">See where AI fits</a>
+        </div>
+
+        <!-- Three smaller services -->
+        <div class="grid gap-4 md:col-span-2 md:grid-cols-3 md:gap-6">
+          <article class="surface px-6 pb-8 pt-7">
+            <span class="icon-tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 3 3v6.5M15.5 18H9a3 3 0 0 1-3-3V8.5"/></svg></span>
+            <h3 class="mt-6 text-[22px] leading-snug tracking-[-0.02em]">Workflow automation</h3>
+            <p class="mt-2 text-[15px] leading-[1.7] text-graphite">Hand off repetitive admin such as data entry, triage and follow-ups, while people approve what matters.</p>
+          </article>
+          <article class="surface px-6 pb-8 pt-7">
+            <span class="icon-tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <h3 class="mt-6 text-[22px] leading-snug tracking-[-0.02em]">Safe, compliant AI</h3>
+            <p class="mt-2 text-[15px] leading-[1.7] text-graphite">Clear usage policies, data protection checks and vendor reviews, so adoption doesn't create new risk.</p>
+          </article>
+          <article class="surface px-6 pb-8 pt-7">
+            <span class="icon-tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14.2c2.8.2 5 2.6 5 5.8"/></svg></span>
+            <h3 class="mt-6 text-[22px] leading-snug tracking-[-0.02em]">Team training</h3>
+            <p class="mt-2 text-[15px] leading-[1.7] text-graphite">Hands-on workshops built around your real tasks, so your people keep getting value after we leave.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how" class="on-ink scroll-mt-16 bg-ink py-20 text-white md:py-28">
+      <div class="mx-auto max-w-6xl px-4 md:px-8">
+        <h2 class="max-w-[720px] text-[38px] leading-[1.08] tracking-[-0.03em] md:text-[54px]">Small first step, proven result, then scale.</h2>
+        <p class="mt-6 max-w-[560px] text-[19px] font-light leading-[1.65] text-muted">Three stages, each with a clear finish line. You decide whether to continue at the end of every one.</p>
+
+        <ol class="mt-4">
+          <!-- Step 01 -->
+          <li class="pt-16">
+            <p class="text-[15px] font-medium text-amber">Step 01 · 2 weeks</p>
+            <h3 class="mt-3 text-[28px] leading-[1.25] tracking-[-0.02em]">Discover</h3>
+            <p class="mt-3 max-w-[580px] text-[15px] leading-[1.7] text-muted">We interview your team, map how work actually gets done and deliver the opportunity scan with a recommended first project.</p>
+            <div class="mock-wrap mt-8 overflow-hidden rounded-[1.4rem] bg-stone-50" style="box-shadow: var(--shadow-float)"><div class="mock p-[1.6em] md:p-[2.4em]">
+              <div class="flex items-center justify-between"><span class="text-[1.5em] font-semibold">Where your team's week goes</span><span class="pill bg-ink text-white">12 interviews · 4 teams</span></div>
+              <div class="mt-[1.4em] grid grid-cols-3 gap-[1em]">
+                <div class="m-card"><div class="m-label">Hours on repetitive work</div><div class="m-big mt-[.4em]">31h / week</div><div class="m-label mt-[.2em]">across 4 teams</div></div>
+                <div class="m-card"><div class="m-label">Tasks a good fit for AI</div><div class="m-big mt-[.4em]">7 of 19</div><div class="m-label mt-[.2em]">reviewed with each team</div></div>
+                <div class="m-card"><div class="m-label">Recommended first project</div><div class="m-big mt-[.4em] text-[#C4500F]">Customer emails</div><div class="m-label mt-[.2em]">11h / week today</div></div>
+              </div>
+              <div class="m-card mt-[1em]">
+                <table>
+                  <thead><tr><th>Task</th><th>Team</th><th class="num">Hours / week</th><th>AI fit</th><th class="w-[24%]">Share of total</th></tr></thead>
+                  <tbody>
+                    <tr><td class="font-semibold">Answering routine customer emails</td><td>Customer service</td><td class="num">11h</td><td><span class="pill bg-[#FDE6D6]">Strong</span></td><td><div class="bar"><span style="width: 92%"></span></div></td></tr>
+                    <tr><td class="font-semibold">Monthly sales reporting</td><td>Finance</td><td class="num">6h</td><td><span class="pill bg-[#FDE6D6]">Strong</span></td><td><div class="bar"><span style="width: 50%"></span></div></td></tr>
+                    <tr><td class="font-semibold">Invoice data entry</td><td>Finance</td><td class="num">4h</td><td><span class="pill bg-stone-100">Good</span></td><td><div class="bar"><span style="width: 33%"></span></div></td></tr>
+                    <tr><td class="font-semibold">Scheduling deliveries</td><td>Operations</td><td class="num">5h</td><td><span class="pill bg-stone-100">Partial</span></td><td><div class="bar"><span style="width: 41%"></span></div></td></tr>
+                    <tr><td class="font-semibold">Supplier negotiations</td><td>Purchasing</td><td class="num">5h</td><td><span class="pill bg-stone-100 text-graphite">Keep human</span></td><td><div class="bar"><span style="width: 41%; background: #E9E4DE"></span></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div></div>
+          </li>
+
+          <!-- Step 02 -->
+          <li class="pt-16">
+            <p class="text-[15px] font-medium text-amber">Step 02 · 6 weeks</p>
+            <h3 class="mt-3 text-[28px] leading-[1.25] tracking-[-0.02em]">Pilot</h3>
+            <p class="mt-3 max-w-[580px] text-[15px] leading-[1.7] text-muted">We build one tool with a small group of users and measure time saved against the baseline we set together.</p>
+            <div class="mock-wrap mt-8 overflow-hidden rounded-[1.4rem] bg-stone-50" style="box-shadow: var(--shadow-float)"><div class="mock p-[1.6em] md:p-[2.4em]">
+              <div class="flex items-center justify-between"><span class="text-[1.5em] font-semibold">Pilot: customer email drafting</span><span class="pill bg-[#FDE6D6]">Week 6 of 6</span></div>
+              <div class="mt-[1.4em] grid grid-cols-[2fr_1fr] gap-[1em]">
+                <div class="m-card">
+                  <div class="flex justify-between"><span class="m-title">Hours spent on routine emails</span><span class="m-label"><span class="text-signal">●</span> With assistant &nbsp; <span class="text-[#B3ACA4]">●</span> Baseline</span></div>
+                  <div class="mt-[1.4em] flex h-[14em] items-end justify-between gap-[1.2em] border-b border-stone px-[.6em]">
+                    <div class="flex flex-1 items-end gap-[.3em]"><span class="block h-[11em] flex-1 rounded-t-[.3em] bg-stone"></span><span class="block h-[10.4em] flex-1 rounded-t-[.3em] bg-signal"></span></div>
+                    <div class="flex flex-1 items-end gap-[.3em]"><span class="block h-[11em] flex-1 rounded-t-[.3em] bg-stone"></span><span class="block h-[8em] flex-1 rounded-t-[.3em] bg-signal"></span></div>
+                    <div class="flex flex-1 items-end gap-[.3em]"><span class="block h-[11em] flex-1 rounded-t-[.3em] bg-stone"></span><span class="block h-[6.2em] flex-1 rounded-t-[.3em] bg-signal"></span></div>
+                    <div class="flex flex-1 items-end gap-[.3em]"><span class="block h-[11em] flex-1 rounded-t-[.3em] bg-stone"></span><span class="block h-[4.4em] flex-1 rounded-t-[.3em] bg-signal"></span></div>
+                    <div class="flex flex-1 items-end gap-[.3em]"><span class="block h-[11em] flex-1 rounded-t-[.3em] bg-stone"></span><span class="block h-[3.4em] flex-1 rounded-t-[.3em] bg-signal"></span></div>
+                    <div class="flex flex-1 items-end gap-[.3em]"><span class="block h-[11em] flex-1 rounded-t-[.3em] bg-stone"></span><span class="block h-[3em] flex-1 rounded-t-[.3em] bg-signal"></span></div>
+                  </div>
+                  <div class="m-label mt-[.5em] flex justify-between px-[.6em]"><span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span><span>Wk 5</span><span>Wk 6</span></div>
+                </div>
+                <div class="grid gap-[1em]">
+                  <div class="m-card"><div class="m-label">Target agreed up front</div><div class="m-big mt-[.3em]">8h saved</div></div>
+                  <div class="m-card"><div class="m-label">Actual in week 6</div><div class="m-big mt-[.3em] text-[#C4500F]">8h saved</div></div>
+                  <div class="m-card"><div class="m-label">Replies sent without edits</div><div class="m-big mt-[.3em]">71%</div></div>
+                </div>
+              </div>
+            </div></div>
+          </li>
+
+          <!-- Step 03 -->
+          <li class="pt-16">
+            <p class="text-[15px] font-medium text-amber">Step 03 · Ongoing</p>
+            <h3 class="mt-3 text-[28px] leading-[1.25] tracking-[-0.02em]">Scale</h3>
+            <p class="mt-3 max-w-[580px] text-[15px] leading-[1.7] text-muted">If the pilot hits its target, we roll it out, train everyone who uses it and move to the next item on your roadmap.</p>
+            <div class="mock-wrap mt-8 overflow-hidden rounded-[1.4rem] bg-stone-50" style="box-shadow: var(--shadow-float)"><div class="mock p-[1.6em] md:p-[2.4em]">
+              <div class="flex items-center justify-between"><span class="text-[1.5em] font-semibold">Roll-out tracker</span><span class="m-label">Updated weekly</span></div>
+              <div class="m-card mt-[1.4em]">
+                <table>
+                  <thead><tr><th>Team</th><th>Tool</th><th class="num">People trained</th><th class="w-[26%]">Adoption</th><th class="num">Hours saved / week</th></tr></thead>
+                  <tbody>
+                    <tr><td class="font-semibold">Customer service</td><td>Email assistant</td><td class="num">14 / 14</td><td><div class="bar"><span style="width: 96%"></span></div></td><td class="num font-semibold">11h</td></tr>
+                    <tr><td class="font-semibold">Finance</td><td>Sales report</td><td class="num">5 / 6</td><td><div class="bar"><span style="width: 80%"></span></div></td><td class="num font-semibold">6h</td></tr>
+                    <tr><td class="font-semibold">Finance</td><td>Invoice matching</td><td class="num">2 / 6</td><td><div class="bar"><span style="width: 30%"></span></div></td><td class="num font-semibold">1h</td></tr>
+                    <tr><td class="font-semibold">Operations</td><td>Delivery scheduling</td><td class="num m-label">Next on roadmap</td><td><div class="bar"></div></td><td class="num m-label">-</td></tr>
+                    <tr class="bg-stone-50"><td class="font-semibold">Total</td><td></td><td class="num">21 / 26</td><td></td><td class="num display text-[1.3em]">18h</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div></div>
+          </li>
+        </ol>
+
+        <div class="mt-14 text-center">
+          <a href="#book" class="btn btn-primary h-12">Book a consult</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Industries -->
+    <section class="py-20 md:py-28">
+      <div class="mx-auto max-w-6xl px-4 md:grid md:grid-cols-[1fr_auto] md:items-end md:gap-12 md:px-8">
+        <div>
+          <h2 class="max-w-[600px] text-[34px] leading-[1.1] tracking-[-0.03em] md:text-[46px]">Built for small and mid-sized teams.</h2>
+          <p class="mt-6 max-w-[520px] text-[19px] font-light leading-[1.65] text-graphite">No in-house data team? That's who we work with. We start from the tasks your people already do, whatever your sector.</p>
+        </div>
+        <a href="#book" class="btn btn-ink mt-6 h-12 w-full md:mt-0 md:w-auto">Book a consult</a>
+      </div>
+      <ul class="rail mt-12 flex scroll-px-4 gap-4 overflow-x-auto px-4 pb-4 md:scroll-px-[max(2rem,calc((100vw_-_72rem)/2_+_2rem))] md:px-[max(2rem,calc((100vw_-_72rem)/2_+_2rem))]" aria-label="Sectors we work with">
+        <li class="shrink-0"><a href="#results" class="group relative block h-[320px] w-[250px] overflow-hidden rounded-[1.25rem] bg-ink" style="box-shadow: var(--shadow-raised)">
+          <img src="assets/industry-logistics.jpg" alt="" width="250" height="320" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+          <span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-ink via-ink/90 to-transparent px-5 pb-5 pt-16 text-white">
+            <span><span class="block text-[13px] text-muted">Typical first project</span><span class="mt-1 block text-[16px] font-semibold leading-snug">Logistics<br />&amp; distribution</span></span>
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-signal text-ink"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+          </span></a></li>
+        <li class="shrink-0"><a href="#results" class="group relative block h-[320px] w-[250px] overflow-hidden rounded-[1.25rem] bg-ink" style="box-shadow: var(--shadow-raised)">
+          <img src="assets/industry-accounting.jpg" alt="" width="250" height="320" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+          <span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-ink via-ink/90 to-transparent px-5 pb-5 pt-16 text-white">
+            <span><span class="block text-[13px] text-muted">Typical first project</span><span class="mt-1 block text-[16px] font-semibold leading-snug">Accounting<br />practices</span></span>
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-signal text-ink"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+          </span></a></li>
+        <li class="shrink-0"><a href="#results" class="group relative block h-[320px] w-[250px] overflow-hidden rounded-[1.25rem] bg-ink" style="box-shadow: var(--shadow-raised)">
+          <img src="assets/industry-retail.jpg" alt="" width="250" height="320" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+          <span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-ink via-ink/90 to-transparent px-5 pb-5 pt-16 text-white">
+            <span><span class="block text-[13px] text-muted">Typical first project</span><span class="mt-1 block text-[16px] font-semibold leading-snug">Online<br />retail</span></span>
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-signal text-ink"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+          </span></a></li>
+        <li class="shrink-0"><a href="#results" class="group relative block h-[320px] w-[250px] overflow-hidden rounded-[1.25rem] bg-ink" style="box-shadow: var(--shadow-raised)">
+          <img src="assets/industry-services.jpg" alt="" width="250" height="320" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+          <span class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-ink via-ink/90 to-transparent px-5 pb-5 pt-16 text-white">
+            <span><span class="block text-[13px] text-muted">Typical first project</span><span class="mt-1 block text-[16px] font-semibold leading-snug">Professional<br />services</span></span>
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-signal text-ink"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
+          </span></a></li>
+      </ul>
+    </section>
+
+    <!-- Results -->
+    <section id="results" class="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20 md:px-8 md:pb-28">
+      <h2 class="max-w-[600px] text-[34px] leading-[1.1] tracking-[-0.03em] md:text-[46px]">Measured in hours given back.</h2>
+      <p class="mt-6 max-w-[520px] text-[19px] font-light leading-[1.65] text-graphite">A few recent engagements. Client names withheld at their request.</p>
+      <div class="mt-12 grid gap-4 lg:grid-cols-3 lg:gap-6">
+        <figure class="surface flex flex-col px-7 pb-7 pt-8">
+          <p class="display whitespace-nowrap text-[46px] leading-none tracking-[-0.04em] md:text-[52px] lg:text-[44px] xl:text-[48px]">38%</p>
+          <p class="mt-5 flex-1 text-[17px] leading-[1.6]">fewer support tickets reaching a person, after an assistant began answering shipment questions from their own tracking data.</p>
+          <figcaption class="mt-8 flex items-center gap-3 border-t border-stone pt-5">
+            <span class="icon-tile !h-10 !w-10 !rounded-full" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/></svg></span>
+            <span><span class="block text-[15px] font-semibold">Regional logistics company</span><span class="block text-[14px] text-graphite">140 staff</span></span>
+          </figcaption>
+        </figure>
+        <figure class="surface flex flex-col px-7 pb-7 pt-8">
+          <p class="display whitespace-nowrap text-[46px] leading-none tracking-[-0.04em] md:text-[52px] lg:text-[44px] xl:text-[48px]">15h</p>
+          <p class="mt-5 flex-1 text-[17px] leading-[1.6]">saved each week on invoice processing and client document requests.</p>
+          <figcaption class="mt-8 flex items-center gap-3 border-t border-stone pt-5">
+            <span class="icon-tile !h-10 !w-10 !rounded-full" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/></svg></span>
+            <span><span class="block text-[15px] font-semibold">Accounting practice</span><span class="block text-[14px] text-graphite">22 staff</span></span>
+          </figcaption>
+        </figure>
+        <figure class="surface flex flex-col px-7 pb-7 pt-8">
+          <p class="display whitespace-nowrap text-[46px] leading-none tracking-[-0.04em] md:text-[52px] lg:text-[44px] xl:text-[48px]">3 days <span class="text-graphite">→</span> 2h</p>
+          <p class="mt-5 flex-1 text-[17px] leading-[1.6]">to produce the monthly trading report, now built straight from their store data.</p>
+          <figcaption class="mt-8 flex items-center gap-3 border-t border-stone pt-5">
+            <span class="icon-tile !h-10 !w-10 !rounded-full" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.5 12h-13z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>
+            <span><span class="block text-[15px] font-semibold">Online retailer</span><span class="block text-[14px] text-graphite">35 staff</span></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Ways to work with us -->
+    <section id="work" class="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20 md:px-8 md:pb-28">
+      <h2 class="text-[34px] leading-[1.1] tracking-[-0.03em] md:text-[46px]">Start small.<br />Scale what works.</h2>
+      <p class="mt-5 text-[19px] font-light leading-[1.6] text-graphite">No retainers, no open-ended projects.</p>
+      <p class="mt-1 max-w-[520px] text-[19px] font-light leading-[1.6] text-graphite">You see the price before you commit to anything.</p>
+
+      <div class="mt-14 grid lg:grid-cols-2 lg:gap-6">
+        <article class="surface flex flex-col rounded-b-none px-8 pb-12 pt-9 lg:rounded-b-[1.25rem]" aria-labelledby="plan-discover">
+          <h3 id="plan-discover" class="font-sans text-[14px] font-medium text-graphite">Discover · 2 weeks</h3>
+          <p class="display mt-6 text-[36px] tracking-[-0.03em]">Fixed fee</p>
+          <p class="mt-1 text-[14px] text-graphite">agreed before we start</p>
+          <p class="display mt-6 text-[21px] tracking-[-0.02em]">Find where AI pays off.</p>
+          <ul class="mt-4 flex-1 divide-y divide-stone text-[15px] leading-[1.45]">
+            <li class="flex gap-4 py-4"><svg class="mt-0.5 shrink-0 text-signal" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>Interviews with the people who do the work</li>
+            <li class="flex gap-4 py-4"><svg class="mt-0.5 shrink-0 text-signal" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>A map of where your team's hours actually go</li>
+            <li class="flex gap-4 py-4"><svg class="mt-0.5 shrink-0 text-signal" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>A roadmap ranked by payback, with costs and risks</li>
+            <li class="flex gap-4 py-4"><svg class="mt-0.5 shrink-0 text-signal" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>A recommended first project and a 90-day plan</li>
+          </ul>
+          <div><a href="#book" class="btn btn-ink mt-8 h-12">Book a consult</a></div>
+        </article>
+
+        <article class="on-ink flex flex-col rounded-b-[1.25rem] bg-ink px-8 pb-9 pt-10 text-white lg:rounded-[1.25rem]" style="box-shadow: var(--shadow-float)" aria-labelledby="plan-pilot">
+          <h3 id="plan-pilot" class="font-sans text-[14px] font-medium text-muted">Pilot · 6 weeks</h3>
+          <p class="display mt-6 text-[36px] tracking-[-0.03em]">Priced once scoped</p>
+          <p class="mt-1 text-[14px] text-muted">with a target set in advance</p>
+          <p class="display mt-6 text-[21px] tracking-[-0.02em]">Prove it with one tool.</p>
+          <p class="mt-5 text-[14px] text-muted">Everything from Discover, plus:</p>
+          <ul class="mt-1 divide-y divide-ink-line text-[15px] leading-[1.45]">
+            <li class="flex gap-4 py-4"><svg class="mt-0.5 shrink-0 text-signal" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>One working tool, built with a small group of users</li>
+            <li class="flex gap-4 py-4"><svg class="mt-0.5 shrink-0 text-signal" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>Time saved measured against an agreed baseline</li>
+          </ul>
+          <div class="mt-10 rounded-[1rem] bg-ink-3 px-5 py-4 text-[14px] leading-[1.6]">
+            <p class="font-semibold text-white">If the pilot misses its target, you'll know before spending more.</p>
+            <p class="mt-1 text-muted">We tell you why, and you decide whether to adjust or stop.</p>
+          </div>
+          <div class="mt-auto pt-10"><a href="#book" class="btn btn-primary h-12">Talk about a pilot</a></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mx-auto max-w-6xl scroll-mt-20 px-4 pb-20 md:px-8 md:pb-28 lg:grid lg:grid-cols-[1fr_2fr] lg:gap-16">
+      <div>
+        <h2 class="text-[34px] tracking-[-0.03em] md:text-[46px]">FAQ</h2>
+        <p class="mt-3 text-[17px] text-graphite">Before you book.</p>
+      </div>
+      <div class="mt-10 border-t border-stone lg:mt-3">
+        <details class="border-b border-stone" open>
+          <summary class="flex min-h-[44px] items-start justify-between gap-6 py-6 text-[19px] font-medium leading-[1.45]">Do we need technical staff to work with you?<svg class="faq-icon mt-1 shrink-0 text-signal" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg></summary>
+          <p class="-mt-2 pb-6 pr-10 text-[15px] leading-[1.7] text-graphite">No. We handle the build and set-up. You need someone who knows the process we're improving and can give us an hour or two a week.</p>
+        </details>
+        <details class="border-b border-stone">
+          <summary class="flex min-h-[44px] items-start justify-between gap-6 py-6 text-[19px] font-medium leading-[1.45]">How much does an engagement cost?<svg class="faq-icon mt-1 shrink-0 text-signal" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg></summary>
+          <p class="-mt-2 pb-6 pr-10 text-[15px] leading-[1.7] text-graphite">Discovery is a fixed fee agreed before we start. Pilots are priced once we know the scope, and you'll see the number before committing to anything.</p>
+        </details>
+        <details class="border-b border-stone">
+          <summary class="flex min-h-[44px] items-start justify-between gap-6 py-6 text-[19px] font-medium leading-[1.45]">What happens to our data?<svg class="faq-icon mt-1 shrink-0 text-signal" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg></summary>
+          <p class="-mt-2 pb-6 pr-10 text-[15px] leading-[1.7] text-graphite">It stays yours. We only use providers that don't train on your data, we sign an NDA on day one and we document where every piece of information goes.</p>
+        </details>
+        <details class="border-b border-stone">
+          <summary class="flex min-h-[44px] items-start justify-between gap-6 py-6 text-[19px] font-medium leading-[1.45]">What if the pilot doesn't deliver?<svg class="faq-icon mt-1 shrink-0 text-signal" width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 2v12M2 8h12"/></svg></summary>
+          <p class="-mt-2 pb-6 pr-10 text-[15px] leading-[1.7] text-graphite">Then you'll know before spending more. Each pilot has a target set in advance. If it misses, we tell you why and you decide whether to adjust or stop.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section id="book" class="on-ink scroll-mt-16 bg-ink pt-20 text-white">
+      <div class="mx-auto max-w-6xl px-4 md:flex md:items-end md:justify-between md:gap-12 md:px-8">
+        <div>
+          <h2 class="max-w-[620px] text-[34px] leading-[1.1] tracking-[-0.03em] md:text-[46px]">Find out where AI fits in a 30&#8209;minute call.</h2>
+          <p class="mt-5 max-w-[540px] text-[17px] font-light leading-[1.65] text-muted">Tell us how your team spends its week. We'll point to the two or three tasks most worth automating, free and with no obligation.</p>
+        </div>
+        <div class="mt-8 shrink-0 md:mt-0 md:text-right">
+          <a href="mailto:hello@example.com" class="btn btn-primary h-12 w-full md:w-auto">Book a consult
+            <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </a>
+          <p class="mt-3 text-[14px] text-muted">Usually booked within the week.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="on-ink bg-ink pb-14 pt-14 text-white">
+    <div class="mx-auto max-w-6xl px-4 md:px-8">
+      <div class="border-t border-ink-line pt-12 md:grid md:grid-cols-[2fr_1fr_1fr] md:gap-10">
+        <div>
+          <a href="#top" class="-ml-3 inline-block" aria-label="AI Consult home">
+            <img src="assets/ai-consult-logo-white-on-ink.png" alt="AI Consult" width="119" height="80" loading="lazy" class="h-20 w-auto" />
+          </a>
+          <p class="mt-4 max-w-[260px] text-[15px] leading-[1.65] text-muted">Practical AI for growing businesses. Measured in hours given back.</p>
+        </div>
+        <nav aria-label="Footer" class="mt-10 md:mt-0">
+          <h2 class="font-sans text-[14px] font-medium text-muted">Explore</h2>
+          <ul class="mt-3 text-[15px] text-stone">
+            <li><a href="#services" class="flex min-h-[40px] items-center hover:text-white">Services</a></li>
+            <li><a href="#how" class="flex min-h-[40px] items-center hover:text-white">How it works</a></li>
+            <li><a href="#results" class="flex min-h-[40px] items-center hover:text-white">Results</a></li>
+            <li><a href="#faq" class="flex min-h-[40px] items-center hover:text-white">FAQ</a></li>
+          </ul>
+        </nav>
+        <div class="mt-8 md:mt-0">
+          <h2 class="font-sans text-[14px] font-medium text-muted">Contact</h2>
+          <ul class="mt-3 text-[15px] text-stone">
+            <li><a href="mailto:hello@example.com" class="flex min-h-[40px] items-center hover:text-white">hello@example.com</a></li>
+            <li><a href="#book" class="flex min-h-[40px] items-center hover:text-white">Book a consult</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="mt-12 border-t border-ink-line pt-8 text-[14px] text-muted">© 2026 AI Consult</p>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    const btn = document.getElementById('menuBtn');
+    const menu = document.getElementById('mobileMenu');
+    const setMenu = (open) => {
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      menu.dataset.open = String(open);
+      menu.querySelectorAll('a').forEach(a => a.tabIndex = open ? 0 : -1);
+    };
+    setMenu(false);
+    btn.addEventListener('click', () => setMenu(btn.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+    // ── Kinetic grid (vanilla port of KineticGrid, AI Consult colours) ──────
+    (() => {
+      const hero = document.getElementById('hero');
+      const canvas = document.getElementById('kineticGrid');
+      if (!hero || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const CELL = 55, INFLUENCE = 260, MAX_WARP = 24, DOT_SPACING = 28, LERP = 0.08;
+      const BG = '#1C1916';
+      const LINE_BASE = { r: 255, g: 255, b: 255, a: 0.07 };
+      const LINE_ACTIVE = { r: 242, g: 107, b: 29, a: 0.9 };   // Signal Orange
+      const NODE_BASE = { r: 255, g: 255, b: 255, a: 0.14 };
+      const NODE_ACTIVE = { r: 242, g: 107, b: 29, a: 1 };
+      const GLOW = '242,107,29', RIPPLE = '245,169,98';          // Soft Amber ripple
+
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const mix = (a, b, t) => `rgba(${Math.round(lerp(a.r, b.r, t))},${Math.round(lerp(a.g, b.g, t))},${Math.round(lerp(a.b, b.b, t))},${lerp(a.a, b.a, t).toFixed(3)})`;
+
+      let W = 0, H = 0, dpr = 1, bgLayer = null;
+      const mouse = { x: 0, y: 0 }, target = { x: 0, y: 0 };
+      let strength = 0, targetStrength = 0;   // fades the warp in and out instead of sweeping from off-screen
+      const ripples = [];
+      let raf = 0, visible = true, dirty = true;
+
+      function resize() {
+        const r = hero.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = r.width; H = r.height;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        // Pre-render background and dot texture once per size
+        bgLayer = document.createElement('canvas');
+        bgLayer.width = canvas.width; bgLayer.height = canvas.height;
+        const b = bgLayer.getContext('2d');
+        b.scale(dpr, dpr);
+        b.fillStyle = BG; b.fillRect(0, 0, W, H);
+        b.fillStyle = 'rgba(255,255,255,0.05)';
+        for (let x = DOT_SPACING / 2; x < W; x += DOT_SPACING)
+          for (let y = DOT_SPACING / 2; y < H; y += DOT_SPACING) { b.beginPath(); b.arc(x, y, 0.7, 0, Math.PI * 2); b.fill(); }
+        dirty = true;
+        if (reduceMotion) draw(performance.now());
+      }
+
+      function warp(gx, gy, col, row, cols, rows) {
+        const m = 1.5;
+        const cp = Math.min(col / m, (cols - 1 - col) / m, 1), rp = Math.min(row / m, (rows - 1 - row) / m, 1);
+        const pin = cp * cp * rp * rp;
+        const dx = gx - mouse.x, dy = gy - mouse.y, dist = Math.hypot(dx, dy);
+        const proximity = Math.max(0, 1 - dist / INFLUENCE) * pin * strength;
+        let rx = 0, ry = 0;
+        for (const r of ripples) {
+          const rdx = gx - r.x, rdy = gy - r.y, rd = Math.hypot(rdx, rdy), diff = rd - r.radius;
+          if (Math.abs(diff) < 55) {
+            const s = (1 - Math.abs(diff) / 55) * r.opacity * 18 * pin, a = Math.atan2(rdy, rdx), sign = diff < 0 ? 1 : -1;
+            rx += Math.cos(a) * s * sign; ry += Math.sin(a) * s * sign;
+          }
+        }
+        if (dist < INFLUENCE && dist > 0 && pin > 0 && strength > 0) {
+          const t = dist / INFLUENCE;
+          const eased = t < 0.01 ? 0 : (1 - t) * (1 - t) * Math.min(1, dist / 60);
+          const amt = eased * MAX_WARP * pin * strength, a = Math.atan2(dy, dx);
+          return { x: gx - Math.cos(a) * amt + rx, y: gy - Math.sin(a) * amt + ry, p: proximity };
+        }
+        return { x: gx + rx, y: gy + ry, p: proximity };
+      }
+
+      function draw(now) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(bgLayer, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i], age = (now - r.born) / 1000;
+          r.radius = Math.max(0, age * 400); r.opacity = Math.max(0, 1 - age * 1.2);
+          if (r.opacity <= 0) ripples.splice(i, 1);
+        }
+
+        const cols = Math.max(2, Math.ceil(W / CELL)) + 1, rows = Math.max(2, Math.ceil(H / CELL)) + 1;
+        const cw = W / (cols - 1), ch = H / (rows - 1);
+        const pts = [];
+        for (let row = 0; row < rows; row++) {
+          pts[row] = [];
+          for (let col = 0; col < cols; col++) pts[row][col] = warp(col * cw, row * ch, col, row, cols, rows);
+        }
+
+        const seg = (a, b) => {
+          const avg = (a.p + b.p) / 2, t = avg * avg * (3 - 2 * avg);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = mix(LINE_BASE, LINE_ACTIVE, t); ctx.lineWidth = lerp(0.8, 1.5, t); ctx.stroke();
+        };
+        for (let row = 0; row < rows; row++) for (let col = 0; col < cols - 1; col++) seg(pts[row][col], pts[row][col + 1]);
+        for (let col = 0; col < cols; col++) for (let row = 0; row < rows - 1; row++) seg(pts[row][col], pts[row + 1][col]);
+
+        for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+          const pt = pts[row][col], t = pt.p * pt.p * (3 - 2 * pt.p), rad = lerp(1.8, 3.2, t);
+          if (t > 0.3) {
+            const gr = rad + lerp(0, 6, (t - 0.3) / 0.7);
+            const g = ctx.createRadialGradient(pt.x, pt.y, rad * 0.5, pt.x, pt.y, gr);
+            g.addColorStop(0, `rgba(${GLOW},${(t * 0.3).toFixed(3)})`); g.addColorStop(1, `rgba(${GLOW},0)`);
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, gr, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+          }
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2); ctx.fillStyle = mix(NODE_BASE, NODE_ACTIVE, t); ctx.fill();
+        }
+
+        for (const r of ripples) {
+          ctx.beginPath(); ctx.arc(r.x, r.y, Math.max(0, r.radius), 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${RIPPLE},${(r.opacity * 0.35).toFixed(3)})`; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+      }
+
+      function frame(now) {
+        raf = 0;
+        if (!visible) return;
+        const moved = Math.abs(mouse.x - target.x) + Math.abs(mouse.y - target.y) > 0.1 || Math.abs(strength - targetStrength) > 0.002;
+        mouse.x = lerp(mouse.x, target.x, LERP); mouse.y = lerp(mouse.y, target.y, LERP);
+        strength = lerp(strength, targetStrength, 0.06);
+        if (moved || ripples.length || dirty) { draw(now); dirty = false; }
+        // Keep looping only while something is still changing
+        if (moved || ripples.length) raf = requestAnimationFrame(frame);
+      }
+      const kick = () => { if (!raf && !reduceMotion) raf = requestAnimationFrame(frame); };
+
+      const local = (e) => { const r = hero.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      hero.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const p = local(e);
+        if (strength < 0.02) { mouse.x = p.x; mouse.y = p.y; }   // start the warp where the cursor is
+        target.x = p.x; target.y = p.y; targetStrength = 1; kick();
+      });
+      hero.addEventListener('pointerleave', () => { targetStrength = 0; kick(); });
+      hero.addEventListener('pointerdown', (e) => {
+        const p = local(e);
+        ripples.push({ x: p.x, y: p.y, radius: 0, opacity: 1, born: performance.now() }); kick();
+      });
+
+      new ResizeObserver(() => { resize(); kick(); }).observe(hero);
+      new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) { dirty = true; kick(); } }).observe(hero);
+      resize();
+      if (reduceMotion) draw(performance.now()); else kick();
+    })();
+
+    // Area chart for the reporting card
+    const values = [14, 15, 13.5, 16, 17.5, 16.8, 18.5, 19, 18.2, 20.5, 21.5, 23];
+    const W = 1100, H = 300, PAD = 20, MIN = 10, MAX = 25;
+    const pts = values.map((v, i) => [i * (W / (values.length - 1)), H - ((v - MIN) / (MAX - MIN)) * (H - PAD)]);
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ` C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2[0]},${p2[1]}`;
+    }
+    const NS = 'http://www.w3.org/2000/svg';
+    document.querySelectorAll('.area-chart').forEach(svg => {
+      [0.33, 0.66].forEach(f => {
+        const l = document.createElementNS(NS, 'line');
+        const y = PAD + f * (H - PAD);
+        l.setAttribute('x1', 0); l.setAttribute('x2', W); l.setAttribute('y1', y); l.setAttribute('y2', y);
+        l.setAttribute('stroke', '#E9E4DE'); l.setAttribute('vector-effect', 'non-scaling-stroke');
+        svg.appendChild(l);
+      });
+      const area = document.createElementNS(NS, 'path');
+      area.setAttribute('d', `${d} L${W},${H} L0,${H} Z`); area.setAttribute('fill', 'url(#areaFill)');
+      const line = document.createElementNS(NS, 'path');
+      line.setAttribute('d', d); line.setAttribute('fill', 'none'); line.setAttribute('stroke', '#F26B1D');
+      line.setAttribute('stroke-width', 2); line.setAttribute('vector-effect', 'non-scaling-stroke');
+      svg.append(area, line);
+    });
+  })();
+  </script>
+</body>
+</html>

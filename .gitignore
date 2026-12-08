@@ -1,0 +1,11 @@
+# Only the live website is tracked. Everything else in this folder
+# (brand guidelines, archives, screenshots, local tooling) stays local.
+/*
+!/.gitignore
+!/index.html
+!/assets/
+
+# Unused legacy file
+/assets/logo.png
+
+.DS_Store
